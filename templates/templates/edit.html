@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<p class="breadcrumb"><a class="link" href="{% url 'template_index' %}">Templates</a> <span aria-hidden="true">/</span> {% if template %}{{ template.name }}{% else %}New template{% endif %}</p>
+
+<header class="page-head">
+  <p class="eyebrow">Template</p>
+  <h1>{% if template %}{{ template.name }}{% else %}New template{% endif %}</h1>
+  <p class="lede">Plain text with merge tags. The preview resolves tags with sample values; a campaign resolves them per recipient.</p>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost btn--sm" href="{% url 'template_index' %}">All templates</a>
+    {% if template %}<a class="btn btn--danger btn--sm" href="{% url 'template_delete' template.pk %}">Delete template</a>{% endif %}
+  </div>
+</header>
+
+<div class="split split--editor">
+  <form id="template-form" class="form form--page" method="post"
+        action="{% if template %}{% url 'template_edit' template.pk %}{% else %}{% url 'template_new' %}{% endif %}"
+        data-preview-url="{% url 'template_preview' %}"
+        {% if template %}data-template-id="{{ template.pk }}"{% endif %}
+        novalidate>
+    {% csrf_token %}
+    {% include "partials/field.html" with field=form.name %}
+    {% include "partials/field.html" with field=form.subject %}
+
+    <div class="field{% if form.body.errors %} field--error{% endif %}">
+      <div class="field__row">
+        <label class="field__label" for="{{ form.body.id_for_label }}">Message body<span class="field__req" aria-hidden="true"> *</span></label>
+        <div class="tag-picker" role="group" aria-label="Insert a merge tag at the cursor">
+          {% for tag in merge_tags %}
+          <button type="button" class="tag-chip" data-merge-tag="{{ tag.snippet }}" title="Insert {{ tag.label }}">{{ tag.snippet }}</button>
+          {% endfor %}
+        </div>
+      </div>
+      {{ form.body }}
+      <p class="field__help">{{ form.body.help_text }}</p>
+      {% for error in form.body.errors %}<p class="field__error" id="{{ form.body.id_for_label }}_error">{{ error }}</p>{% endfor %}
+    </div>
+
+    <div class="form__actions">
+      <button class="btn btn--primary" type="submit" data-busy-label="Saving…">Save template</button>
+      <button class="btn btn--ghost" type="button" data-preview-button>Render preview</button>
+      <a class="btn btn--ghost" href="{% url 'template_index' %}">Cancel</a>
+    </div>
+  </form>
+
+  <aside class="panel" aria-labelledby="preview-title">
+    <div class="panel__head">
+      <h2 id="preview-title">Preview</h2>
+      <span class="muted" data-preview-status aria-live="polite"></span>
+    </div>
+    <div id="preview-panel">
+      {% include "partials/message_preview.html" with preview_subject=initial_preview.preview_subject preview_body=initial_preview.preview_body preview_reason=initial_preview.preview_reason %}
+    </div>
+  </aside>
+</div>
+{% endblock %}

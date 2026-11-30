@@ -1,0 +1,22 @@
+{% load static %}
+<a class="brand" href="{% url 'dashboard' %}">
+  <span class="brand__mark" aria-hidden="true">S</span>
+  <span class="brand__text">Sendrift<span class="brand__sub">Newsletter campaign sender</span></span>
+</a>
+
+<nav class="nav" aria-label="Primary">
+  <a href="{% url 'dashboard' %}"{% if active_nav == 'dashboard' %} aria-current="page"{% endif %}>Dashboard</a>
+  <a href="{% url 'list_index' %}"{% if active_nav == 'lists' %} aria-current="page"{% endif %}>Lists</a>
+  <a href="{% url 'template_index' %}"{% if active_nav == 'templates' %} aria-current="page"{% endif %}>Templates</a>
+  <a href="{% url 'campaign_index' %}"{% if active_nav == 'campaigns' %} aria-current="page"{% endif %}>Campaigns</a>
+  <a href="{% url 'queue_index' %}"{% if active_nav == 'queue' %} aria-current="page"{% endif %}>Queue</a>
+</nav>
+
+<div class="rail__meta">
+  <p class="rail__label">Signed in</p>
+  <p class="rail__identity">{{ user.email }}</p>
+  <form method="post" action="{% url 'logout_view' %}">
+    {% csrf_token %}
+    <button class="btn btn--ghost btn--sm" type="submit">Sign out</button>
+  </form>
+</div>

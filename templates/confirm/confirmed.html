@@ -1,0 +1,17 @@
+{% extends "base_auth.html" %}
+
+{% block content %}
+<section class="card card--auth">
+  {% if just_confirmed %}
+  <p class="eyebrow">Double opt-in</p>
+  <h1 class="auth__title">You're confirmed, {{ subscriber.display_name }}</h1>
+  <p class="lede">{{ subscriber.email }} is now a confirmed member of <strong>{{ subscriber_list.name }}</strong>.</p>
+  <p class="hint">Confirmed {{ subscriber.confirmed_at|date:"j M Y, H:i" }}. Campaigns sent to this list will include this address.</p>
+  {% else %}
+  <p class="eyebrow">Double opt-in</p>
+  <h1 class="auth__title">Already confirmed</h1>
+  <p class="lede">{{ subscriber.email }} was confirmed on {{ subscriber.confirmed_at|date:"j M Y, H:i" }} and is still on <strong>{{ subscriber_list.name }}</strong>. Nothing else to do.</p>
+  {% endif %}
+  <p class="panel__actions"><a class="btn btn--ghost btn--sm" href="{% url 'login_view' %}">Back to Sendrift</a></p>
+</section>
+{% endblock %}

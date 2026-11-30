@@ -1,0 +1,10 @@
+{% extends "base_auth.html" %}
+
+{% block content %}
+<section class="card card--auth">
+  <p class="eyebrow">Link not recognised</p>
+  <h1 class="auth__title">That confirmation link doesn't match a subscriber</h1>
+  <p class="lede">The link may have been copied incorrectly, or the subscriber was removed from the list. Ask the list owner to open the list in Sendrift and copy the confirmation link straight from the pending row.</p>
+  <p class="panel__actions"><a class="btn btn--ghost btn--sm" href="{% url 'login_view' %}">Back to Sendrift</a></p>
+</section>
+{% endblock %}

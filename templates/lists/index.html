@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+<header class="page-head">
+  <p class="eyebrow">Audience</p>
+  <h1>Lists</h1>
+  <p class="lede">Every campaign is sent to one list. Subscribers arrive as pending and become confirmed through the double opt-in link.</p>
+</header>
+
+<div class="split">
+  <section aria-labelledby="list-table-title">
+    <h2 id="list-table-title" class="section-title">Your lists</h2>
+    {% if lists %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">List</th>
+            <th scope="col" class="num">Subscribers</th>
+            <th scope="col" class="num">Confirmed</th>
+            <th scope="col" class="num">Campaigns</th>
+            <th scope="col">Created</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for subscriber_list in lists %}
+          <tr>
+            <td>
+              <a class="row-link" href="{{ subscriber_list.get_absolute_url }}">{{ subscriber_list.name }}</a>
+              {% if subscriber_list.description %}<p class="row-sub">{{ subscriber_list.description|truncatechars:90 }}</p>{% endif %}
+            </td>
+            <td class="num">{{ subscriber_list.total_count }}</td>
+            <td class="num">{{ subscriber_list.confirmed_count }}</td>
+            <td class="num">{{ subscriber_list.campaign_count }}</td>
+            <td class="muted">{{ subscriber_list.created_at|naturaltime }}</td>
+            <td class="row-actions">
+              <a class="btn btn--ghost btn--xs" href="{% url 'list_edit' subscriber_list.pk %}">Edit</a>
+              <a class="btn btn--ghost btn--xs" href="{% url 'list_delete' subscriber_list.pk %}">Delete</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="panel panel--empty">
+      <h3 class="with-mark">
+        <svg class="with-mark__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        No lists yet
+      </h3>
+      <p>A list is a named audience. Create one with the form on the right, then add subscribers — each starts as pending until their confirmation link is opened.</p>
+    </div>
+    {% endif %}
+  </section>
+
+  <aside class="panel" aria-labelledby="new-list-title">
+    <div class="panel__head">
+      <h2 id="new-list-title">New list</h2>
+    </div>
+    <form method="post" action="{% url 'list_index' %}" class="form" novalidate>
+      {% csrf_token %}
+      {% include "partials/field.html" with field=form.name %}
+      {% include "partials/field.html" with field=form.description %}
+      <button class="btn btn--primary btn--block" type="submit" data-busy-label="Creating…">Create list</button>
+    </form>
+    <p class="hint">Two seeded lists already exist if you want to look around before creating one.</p>
+  </aside>
+</div>
+{% endblock %}

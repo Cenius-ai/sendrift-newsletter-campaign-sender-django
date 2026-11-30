@@ -1,0 +1,25 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ page_title|default:"Dashboard" }} · Sendrift{% endblock %}</title>
+  <meta name="description" content="Sendrift is a self-hosted newsletter campaign sender: double opt-in lists, reusable templates with merge tags, a simulated send queue and open/click counters.">
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app">
+    <aside class="rail" aria-label="Workspace">
+      {% include "partials/nav.html" %}
+      {% block rail %}{% endblock %}
+    </aside>
+    <main id="main" class="main">
+      {% include "partials/messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

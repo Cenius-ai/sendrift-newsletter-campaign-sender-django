@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<p class="breadcrumb"><a class="link" href="{% url 'campaign_index' %}">Campaigns</a> <span aria-hidden="true">/</span> Compose</p>
+
+<header class="page-head">
+  <p class="eyebrow">Compose</p>
+  <h1>Compose campaign</h1>
+  <p class="lede">Choose the list and the template, then override the subject if the issue needs its own line.</p>
+</header>
+
+<div class="split">
+  <form id="compose-form" class="form form--page panel" method="post" action="{% url 'campaign_new' %}"
+        data-preview-url="{% url 'template_preview' %}" novalidate>
+    {% csrf_token %}
+    {% include "partials/field.html" with field=form.name %}
+    {% include "partials/field.html" with field=form.subscriber_list %}
+    {% include "partials/field.html" with field=form.template %}
+    {% include "partials/field.html" with field=form.subject %}
+    <div class="form__actions">
+      <button class="btn btn--primary" type="submit" data-busy-label="Saving draft…">Save draft</button>
+      <a class="btn btn--ghost" href="{% url 'campaign_index' %}">Cancel</a>
+    </div>
+    <p class="hint">Only confirmed subscribers receive the campaign. Pending subscribers stay pending until their opt-in link is opened.</p>
+  </form>
+
+  <aside class="panel" aria-labelledby="compose-preview-title">
+    <div class="panel__head">
+      <h2 id="compose-preview-title">Preview</h2>
+      <span class="muted" data-preview-status aria-live="polite"></span>
+    </div>
+    <div id="preview-panel">
+      {% if initial_preview %}
+        {% include "partials/message_preview.html" with preview_subject=initial_preview.preview_subject preview_body=initial_preview.preview_body preview_reason=initial_preview.preview_reason %}
+      {% else %}
+        <p class="empty-line">No templates yet. <a class="link" href="{% url 'template_new' %}">Create a template</a> to see a preview here.</p>
+      {% endif %}
+    </div>
+  </aside>
+</div>
+{% endblock %}

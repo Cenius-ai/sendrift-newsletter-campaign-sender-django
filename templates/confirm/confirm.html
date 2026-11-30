@@ -1,0 +1,16 @@
+{% extends "base_auth.html" %}
+
+{% block content %}
+<section class="card card--auth">
+  <p class="eyebrow">Double opt-in</p>
+  <h1 class="auth__title">Confirm {{ subscriber.email }}?</h1>
+  <p class="lede">{{ subscriber.display_name }}, confirm that you want to receive
+    <strong>{{ subscriber_list.name }}</strong>. Nothing changes until you press the button —
+    this installation sends no mail.</p>
+  <form method="post" action="{% url 'confirm_subscription' subscriber.confirm_token %}" class="form__actions">
+    {% csrf_token %}
+    <button class="btn btn--primary" type="submit" data-busy-label="Confirming…">Confirm subscription</button>
+  </form>
+  <p class="hint">You reached this page from a confirmation link. If you did not ask to join this list, simply close the page.</p>
+</section>
+{% endblock %}

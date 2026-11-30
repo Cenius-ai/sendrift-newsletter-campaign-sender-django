@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+<header class="page-head">
+  <p class="eyebrow">404</p>
+  <h1>That page doesn't exist</h1>
+  <p class="lede">The link may be out of date, or the record belongs to another workspace.</p>
+  <div class="page-head__actions">
+    <a class="btn btn--primary btn--sm" href="{% url 'dashboard' %}">Back to the dashboard</a>
+    <a class="btn btn--ghost btn--sm" href="{% url 'list_index' %}">Lists</a>
+  </div>
+</header>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+<header class="page-head">
+  <p class="eyebrow">Message library</p>
+  <h1>Templates</h1>
+  <p class="lede">One reusable message per campaign. Merge tags fill in per recipient when the campaign is sent.</p>
+  <div class="page-head__actions">
+    <a class="btn btn--primary btn--sm" href="{% url 'template_new' %}">New template</a>
+  </div>
+</header>
+
+<div class="split">
+  <section aria-labelledby="template-table-title">
+    <h2 id="template-table-title" class="section-title">Your templates</h2>
+    {% if templates %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Template</th>
+            <th scope="col">Default subject</th>
+            <th scope="col" class="num">Campaigns</th>
+            <th scope="col">Last updated</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for template in templates %}
+          <tr>
+            <td><a class="row-link" href="{{ template.get_absolute_url }}">{{ template.name }}</a></td>
+            <td class="muted">{{ template.subject|truncatechars:60 }}</td>
+            <td class="num">{{ template.campaigns.count }}</td>
+            <td class="muted">{{ template.updated_at|naturaltime }}</td>
+            <td class="row-actions">
+              <a class="btn btn--ghost btn--xs" href="{{ template.get_absolute_url }}">Edit</a>
+              <a class="btn btn--ghost btn--xs" href="{% url 'template_delete' template.pk %}">Delete</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="panel panel--empty">
+      <h3 class="with-mark">
+        <svg class="with-mark__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+        No templates yet
+      </h3>
+      <p>A template holds the subject and body every campaign starts from. Create one, then compose a campaign that picks it plus a list.</p>
+      <p class="panel__actions"><a class="btn btn--primary btn--sm" href="{% url 'template_new' %}">Create the first template</a></p>
+    </div>
+    {% endif %}
+  </section>
+
+  <aside class="panel" aria-labelledby="merge-tags-title">
+    <h2 id="merge-tags-title" class="section-title">Merge tags</h2>
+    <p class="muted">Available in any template body and subject. Each is resolved per recipient at send time.</p>
+    <ul class="tag-list">
+      {% for tag in merge_tags %}
+      <li><code>{{ tag.snippet }}</code><span>{{ tag.label }}</span></li>
+      {% endfor %}
+    </ul>
+  </aside>
+</div>
+{% endblock %}

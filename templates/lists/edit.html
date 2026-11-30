@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+<p class="breadcrumb"><a class="link" href="{% url 'list_index' %}">Lists</a> <span aria-hidden="true">/</span> <a class="link" href="{{ subscriber_list.get_absolute_url }}">{{ subscriber_list.name }}</a> <span aria-hidden="true">/</span> Edit</p>
+
+<header class="page-head">
+  <p class="eyebrow">List</p>
+  <h1>Edit list</h1>
+  <p class="lede">Rename the list or sharpen the description. Subscribers and campaign history are untouched.</p>
+</header>
+
+<div class="split">
+  <form method="post" action="{% url 'list_edit' subscriber_list.pk %}" class="form form--page panel" novalidate>
+    {% csrf_token %}
+    {% include "partials/field.html" with field=form.name %}
+    {% include "partials/field.html" with field=form.description %}
+    <div class="form__actions">
+      <button class="btn btn--primary" type="submit" data-busy-label="Saving…">Save list</button>
+      <a class="btn btn--ghost" href="{{ subscriber_list.get_absolute_url }}">Cancel</a>
+    </div>
+  </form>
+
+  <aside class="panel">
+    <h2 class="section-title">On this list</h2>
+    <dl class="meta-list meta-list--tight">
+      <div><dt>Subscribers</dt><dd>{{ subscriber_list.subscriber_count }}</dd></div>
+      <div><dt>Confirmed</dt><dd>{{ subscriber_list.confirmed_count }}</dd></div>
+      <div><dt>Pending</dt><dd>{{ subscriber_list.pending_count }}</dd></div>
+      <div><dt>Campaigns</dt><dd>{{ subscriber_list.campaigns.count }}</dd></div>
+      <div><dt>Created</dt><dd>{{ subscriber_list.created_at|date:"j M Y" }}</dd></div>
+    </dl>
+    <p class="panel__actions"><a class="btn btn--danger btn--sm" href="{% url 'list_delete' subscriber_list.pk %}">Delete this list</a></p>
+  </aside>
+</div>
+{% endblock %}

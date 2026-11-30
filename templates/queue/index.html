@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+<header class="page-head">
+  <p class="eyebrow">Delivery</p>
+  <h1>Send queue</h1>
+  <p class="lede">Scheduled campaigns wait here. Processing materialises one recipient per confirmed subscriber — no mail leaves this machine.</p>
+  <div class="page-head__actions">
+    <form method="post" action="{% url 'queue_process' %}">
+      {% csrf_token %}
+      <button class="btn btn--primary btn--sm" type="submit" data-busy-label="Processing…">Process due jobs</button>
+    </form>
+    <a class="btn btn--ghost btn--sm" href="{% url 'campaign_index' %}">Campaigns</a>
+  </div>
+</header>
+
+<div class="queue-summary">
+  <p><strong>{{ pending_count }}</strong> pending job{{ pending_count|pluralize }} · <strong>{{ due_count }}</strong> due now</p>
+  <p class="muted">Also runnable from a shell: <code>python manage.py process_queue</code></p>
+</div>
+
+{% if jobs %}
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th scope="col">Campaign</th>
+        <th scope="col">List</th>
+        <th scope="col">Scheduled for</th>
+        <th scope="col">Status</th>
+        <th scope="col">Processed</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for job in jobs %}
+      <tr>
+        <td><a class="row-link" href="{{ job.campaign.get_absolute_url }}">{{ job.campaign.name }}</a></td>
+        <td class="muted">{{ job.campaign.subscriber_list.name }}</td>
+        <td>
+          {{ job.scheduled_at|date:"j M Y, H:i" }}
+          {% if job.status == 'pending' and job.scheduled_at > now %}<span class="pill pill--scheduled">Not due yet</span>{% elif job.status == 'pending' %}<span class="pill pill--pending">Due</span>{% endif %}
+        </td>
+        <td><span class="pill pill--{{ job.status }}">{{ job.get_status_display }}</span></td>
+        <td class="muted">{% if job.processed_at %}{{ job.processed_at|naturaltime }}{% else %}—{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="panel panel--empty">
+  <h2 class="with-mark">
+    <svg class="with-mark__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    The queue is empty
+  </h2>
+  <p>Scheduling a campaign puts a job here. When its time passes, “Process due jobs” delivers it and the campaign shows its counters.</p>
+  <p class="panel__actions"><a class="btn btn--primary btn--sm" href="{% url 'campaign_index' %}">Choose a campaign to schedule</a></p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base_auth.html" %}
+
+{% block content %}
+<section class="card card--auth">
+  <h1 class="auth__title">Create your account</h1>
+  <p class="lede">One operator account owns its own lists, templates and campaigns. Nothing leaves this machine.</p>
+
+  {% if form.non_field_errors %}
+  <div class="alert alert--error" role="alert">
+    {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+  </div>
+  {% endif %}
+
+  <form method="post" action="{% url 'signup_view' %}" class="form" novalidate>
+    {% csrf_token %}
+    {% include "partials/field.html" with field=form.email %}
+
+    <div class="field{% if form.password.errors %} field--error{% endif %}">
+      <label class="field__label" for="{{ form.password.id_for_label }}">Password<span class="field__req" aria-hidden="true"> *</span></label>
+      <div class="input-group">
+        {{ form.password }}
+        <button type="button" class="input-toggle" data-password-toggle="{{ form.password.id_for_label }}" aria-pressed="false">Show</button>
+      </div>
+      {% if form.password.help_text %}<p class="field__help">{{ form.password.help_text }}</p>{% endif %}
+      {% for error in form.password.errors %}<p class="field__error" id="{{ form.password.id_for_label }}_error">{{ error }}</p>{% endfor %}
+    </div>
+
+    {% include "partials/field.html" with field=form.password_confirm %}
+
+    <button class="btn btn--primary btn--block" type="submit" data-busy-label="Creating account…">Create account</button>
+  </form>
+</section>
+
+<p class="auth__switch">Already have an account? <a class="link" href="{% url 'login_view' %}">Sign in</a></p>
+{% endblock %}

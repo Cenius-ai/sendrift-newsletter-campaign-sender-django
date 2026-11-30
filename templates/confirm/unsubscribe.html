@@ -1,0 +1,22 @@
+{% extends "base_auth.html" %}
+
+{% block content %}
+<section class="card card--auth">
+  {% if done %}
+  <p class="eyebrow">Unsubscribed</p>
+  <h1 class="auth__title">You're off the list</h1>
+  <p class="lede">{{ subscriber.email }} will no longer receive campaigns sent to <strong>{{ subscriber_list.name }}</strong>.</p>
+  {% else %}
+  <p class="eyebrow">Unsubscribe</p>
+  <h1 class="auth__title">Leave {{ subscriber_list.name }}?</h1>
+  <p class="lede">{{ subscriber.email }} is currently
+    <span class="pill pill--{{ subscriber.status }}">{{ subscriber.status_label }}</span>
+    on this list.</p>
+  <form method="post" action="{% url 'unsubscribe' subscriber.confirm_token %}" class="form__actions">
+    {% csrf_token %}
+    <button class="btn btn--danger" type="submit">Unsubscribe {{ subscriber.email }}</button>
+    <a class="btn btn--ghost" href="{% url 'login_view' %}">Keep receiving</a>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

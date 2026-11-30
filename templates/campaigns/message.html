@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<p class="breadcrumb"><a class="link" href="{% url 'campaign_index' %}">Campaigns</a> <span aria-hidden="true">/</span> <a class="link" href="{{ campaign.get_absolute_url }}">{{ campaign.name }}</a> <span aria-hidden="true">/</span> Message</p>
+
+<header class="page-head">
+  <p class="eyebrow">Simulated inbox</p>
+  <h1>{{ message_subject }}</h1>
+  <p class="lede">To {{ recipient.display_name }} &lt;{{ recipient.email_snapshot }}&gt; · sent {{ recipient.sent_at|naturaltime }}</p>
+</header>
+
+<div class="split">
+  <section class="msg" aria-label="Message body">
+    <div class="msg__meta">
+      <span class="pill pill--{{ campaign.status }}">{{ campaign.status_label }}</span>
+      <span class="muted">{{ campaign.subscriber_list.name }} · {{ campaign.template.name }}</span>
+    </div>
+    <pre class="msg__body">{{ message_body }}</pre>
+    <form class="msg__cta" method="post" action="{% url 'track_click' recipient.token %}">
+      {% csrf_token %}
+      <button class="btn btn--primary" type="submit" data-busy-label="Opening…">Read the full issue</button>
+    </form>
+    <img class="pixel" src="{% url 'track_open' recipient.token %}" width="1" height="1" alt="">
+  </section>
+
+  <aside class="stack">
+    <section class="panel" aria-labelledby="tracking-title">
+      <div class="panel__head"><h2 id="tracking-title">Tracking</h2></div>
+      <dl class="meta-list meta-list--tight">
+        <div><dt>Opened</dt><dd>{% if recipient.opened_at %}{{ recipient.opened_at|date:"j M Y, H:i" }}{% else %}Not yet{% endif %}</dd></div>
+        <div><dt>Clicked</dt><dd>{% if recipient.clicked_at %}{{ recipient.clicked_at|date:"j M Y, H:i" }}{% else %}Not yet{% endif %}</dd></div>
+      </dl>
+      <form method="post" action="{% url 'track_open_record' recipient.token %}" class="panel__actions">
+        {% csrf_token %}
+        <button class="btn btn--ghost btn--sm" type="submit" data-busy-label="Recording…">Record open (fire the pixel)</button>
+      </form>
+      <p class="hint">The image above is the 1×1 pixel a recipient's inbox would request; it is served as a read-only asset and never writes. The open and the click are recorded by CSRF-protected POSTs, so visiting a URL changes nothing. Both record only the first touch.</p>
+      <p class="panel__actions"><a class="btn btn--ghost btn--sm" href="{{ campaign.get_absolute_url }}">Back to campaign</a></p>
+      <p class="hint">Unsubscribe link in this message: <a class="link link--mono" href="{{ unsubscribe_url }}">{{ unsubscribe_url }}</a></p>
+    </section>
+  </aside>
+</div>
+{% endblock %}

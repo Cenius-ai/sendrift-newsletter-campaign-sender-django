@@ -1,0 +1,45 @@
+{% extends "base_auth.html" %}
+
+{% block content %}
+<section class="card card--auth">
+  <h1 class="auth__title">Sign in</h1>
+  <p class="lede">Lists, reusable templates, a simulated send queue and open/click counters for your newsletter.</p>
+
+  {% if form.non_field_errors %}
+  <div class="alert alert--error" role="alert">
+    {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+  </div>
+  {% endif %}
+
+  <form method="post" action="{% url 'login_view' %}" class="form" novalidate>
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    {% include "partials/field.html" with field=form.identifier %}
+
+    <div class="field{% if form.password.errors %} field--error{% endif %}">
+      <label class="field__label" for="{{ form.password.id_for_label }}">Password<span class="field__req" aria-hidden="true"> *</span></label>
+      <div class="input-group">
+        {{ form.password }}
+        <button type="button" class="input-toggle" data-password-toggle="{{ form.password.id_for_label }}" aria-pressed="false">Show</button>
+      </div>
+      {% for error in form.password.errors %}<p class="field__error" id="{{ form.password.id_for_label }}_error">{{ error }}</p>{% endfor %}
+    </div>
+
+    <button class="btn btn--primary btn--block" type="submit" data-busy-label="Signing in…">Sign in</button>
+  </form>
+
+  <div class="demo-hint">
+    <p class="demo-hint__label">Demo account</p>
+    <p class="demo-hint__value">Demo: cenius@cenius.ai / cenius</p>
+    <form method="post" action="{% url 'login_view' %}">
+      {% csrf_token %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <input type="hidden" name="identifier" value="cenius@cenius.ai">
+      <input type="hidden" name="password" value="cenius">
+      <button class="btn btn--ghost btn--sm" type="submit">Use the demo account</button>
+    </form>
+  </div>
+</section>
+
+<p class="auth__switch">New here? <a class="link" href="{% url 'signup_view' %}">Create an account</a></p>
+{% endblock %}

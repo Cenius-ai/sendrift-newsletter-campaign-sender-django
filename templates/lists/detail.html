@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block rail %}
+<form class="facets" method="get" action="{% url 'list_detail' subscriber_list.pk %}">
+  <fieldset class="facet-group">
+    <legend class="rail__label">Status</legend>
+    <ul class="facet-list">
+      <li>
+        <a class="facet{% if not status_filter %} is-active{% endif %}" href="?{% if query %}q={{ query|urlencode }}{% endif %}">All<span>{{ counts.total }}</span></a>
+      </li>
+      {% for value, label in status_choices %}
+      <li>
+        <a class="facet{% if status_filter == value %} is-active{% endif %}" href="?status={{ value }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}">{{ label }}<span>{% if value == 'confirmed' %}{{ counts.confirmed }}{% elif value == 'pending' %}{{ counts.pending }}{% else %}{{ counts.unsubscribed }}{% endif %}</span></a>
+      </li>
+      {% endfor %}
+    </ul>
+  </fieldset>
+
+  <div class="facet-group">
+    <label class="rail__label" for="subscriber-search">Search email</label>
+    <input class="input" type="search" id="subscriber-search" name="q" value="{{ query }}" placeholder="reader@example.com">
+    <input type="hidden" name="status" value="{{ status_filter }}">
+  </div>
+
+  <div class="facet-actions">
+    <button class="btn btn--ghost btn--sm" type="submit">Apply</button>
+    {% if query or status_filter %}<a class="link" href="{{ subscriber_list.get_absolute_url }}">Clear filters</a>{% endif %}
+  </div>
+</form>
+{% endblock %}
+
+{% block content %}
+<p class="breadcrumb"><a class="link" href="{% url 'list_index' %}">Lists</a> <span aria-hidden="true">/</span> {{ subscriber_list.name }}</p>
+
+<header class="page-head">
+  <p class="eyebrow">List</p>
+  <h1>{{ subscriber_list.name }}</h1>
+  {% if subscriber_list.description %}<p class="lede">{{ subscriber_list.description }}</p>{% endif %}
+  <div class="page-head__meta">
+    <span class="pill pill--confirmed">{{ counts.confirmed }} confirmed</span>
+    <span class="pill pill--pending">{{ counts.pending }} pending</span>
+    <span class="pill pill--muted">{{ counts.total }} total</span>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost btn--sm" href="{% url 'list_edit' subscriber_list.pk %}">Edit list</a>
+    <a class="btn btn--ghost btn--sm" href="{% url 'campaign_new' %}">Compose campaign</a>
+    <a class="btn btn--danger btn--sm" href="{% url 'list_delete' subscriber_list.pk %}">Delete list</a>
+  </div>
+</header>
+
+<div class="split">
+  <section aria-labelledby="subscribers-title">
+    <div class="section-head">
+      <h2 id="subscribers-title" class="section-title">Subscribers</h2>
+      <p class="section-meta">
+        {% if query %}Matching “{{ query }}”{% elif status_filter %}{{ status_filter|capfirst }} only{% else %}All statuses{% endif %}
+      </p>
+    </div>
+
+    {% if subscribers %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Subscriber</th>
+            <th scope="col">Status</th>
+            <th scope="col">Added</th>
+            <th scope="col">Confirmation</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for subscriber in subscribers %}
+          <tr>
+            <td>
+              <span class="row-title">{{ subscriber.display_name }}</span>
+              <p class="row-sub">{{ subscriber.email }}</p>
+            </td>
+            <td><span class="pill pill--{{ subscriber.status }}">{{ subscriber.status_label }}</span></td>
+            <td class="muted">{{ subscriber.created_at|naturaltime }}</td>
+            <td>
+              {% if subscriber.status == 'confirmed' %}
+                <span class="muted">Confirmed {{ subscriber.confirmed_at|naturaltime }}</span>
+              {% elif subscriber.status == 'pending' %}
+                <a class="link link--mono confirm-link" href="{{ subscriber.confirm_path }}" title="Open the double opt-in link for this subscriber">{{ subscriber.confirm_path }}</a>
+              {% else %}
+                <span class="muted">Unsubscribed</span>
+              {% endif %}
+            </td>
+            <td class="row-actions">
+              <a class="btn btn--ghost btn--xs" href="{% url 'subscriber_edit' subscriber.pk %}">Edit</a>
+              <form method="post" action="{% url 'subscriber_delete' subscriber.pk %}"
+                    data-confirm="Remove {{ subscriber.email }} from this list? The recipient history on already-sent campaigns is kept.">
+                {% csrf_token %}
+                <button class="btn btn--ghost btn--xs" type="submit">Remove</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% elif query or status_filter %}
+    <div class="panel panel--empty">
+      <h3>No subscribers match {% if query %}“{{ query }}”{% else %}that filter{% endif %}</h3>
+      <p>The list has {{ counts.total }} subscriber{{ counts.total|pluralize }}, none of which match the current filters.</p>
+      <p class="panel__actions"><a class="btn btn--ghost btn--sm" href="{{ subscriber_list.get_absolute_url }}">Clear filters</a></p>
+    </div>
+    {% else %}
+    <div class="panel panel--empty">
+      <h3 class="with-mark">
+        <svg class="with-mark__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-8 0v2"/><circle cx="12" cy="8" r="4"/></svg>
+        No subscribers yet
+      </h3>
+      <p>Add the first subscriber with the form on the right. They start as <strong>pending</strong>; open their confirmation link from this table to move them to <strong>confirmed</strong>, which is what makes them eligible for a campaign.</p>
+    </div>
+    {% endif %}
+  </section>
+
+  <aside class="panel" aria-labelledby="add-subscriber-title">
+    <div class="panel__head">
+      <h2 id="add-subscriber-title">Add subscriber</h2>
+    </div>
+    <form method="post" action="{% url 'subscriber_create' subscriber_list.pk %}" class="form" novalidate>
+      {% csrf_token %}
+      {% include "partials/field.html" with field=add_form.email %}
+      {% include "partials/field.html" with field=add_form.name %}
+      <button class="btn btn--primary btn--block" type="submit" data-busy-label="Adding…">Add subscriber</button>
+    </form>
+    <p class="hint">No mail is sent. The confirmation link appears in the table so you can complete the double opt-in yourself.</p>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+<p class="breadcrumb"><a class="link" href="{% url 'template_index' %}">Templates</a> <span aria-hidden="true">/</span> <a class="link" href="{{ template.get_absolute_url }}">{{ template.name }}</a> <span aria-hidden="true">/</span> Delete</p>
+
+<header class="page-head">
+  <p class="eyebrow">Destructive action</p>
+  <h1>Delete “{{ template.name }}”?</h1>
+  <p class="lede">Templates already used by a campaign are kept so its history stays intact. Edit the template instead, or delete an unused one.</p>
+</header>
+
+<div class="split">
+  <section class="panel panel--danger">
+    <h2>Used by {{ campaign_total }} campaign{{ campaign_total|pluralize }}</h2>
+    <form method="post" action="{% url 'template_delete' template.pk %}" class="form__actions">
+      {% csrf_token %}
+      <button class="btn btn--danger" type="submit" data-busy-label="Deleting…">Yes, delete this template</button>
+      <a class="btn btn--ghost" href="{{ template.get_absolute_url }}">Keep the template</a>
+    </form>
+  </section>
+  <aside class="panel">
+    <h2 class="section-title">Default subject</h2>
+    <p class="muted">{{ template.subject }}</p>
+    <p class="hint">Last updated {{ template.updated_at|naturaltime }}.</p>
+  </aside>
+</div>
+{% endblock %}

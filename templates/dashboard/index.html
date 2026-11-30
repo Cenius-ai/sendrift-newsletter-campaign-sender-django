@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block content %}
+<header class="page-head">
+  <p class="eyebrow">Overview</p>
+  <h1>Dashboard</h1>
+  <p class="lede">Lists, opt-in health and the campaigns in flight across your workspace.</p>
+</header>
+
+{% if summary.list_count == 0 %}
+<section class="panel panel--empty">
+  <h2 class="with-mark">
+    <svg class="with-mark__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+    Create your first list
+  </h2>
+  <p>Sendrift starts with an audience. Create a list, add a subscriber, then confirm them through the double opt-in link before you can send a campaign.</p>
+  <p class="panel__actions"><a class="btn btn--primary" href="{% url 'list_index' %}">Create your first list</a></p>
+</section>
+{% else %}
+
+<section class="stats" aria-label="Workspace totals">
+  <div class="stat lift">
+    <span class="stat__value">{{ summary.list_count }}</span>
+    <span class="stat__label">Lists</span>
+    <span class="stat__meta"><a class="link" href="{% url 'list_index' %}">Manage lists</a></span>
+  </div>
+  <div class="stat lift">
+    <span class="stat__value">{{ summary.subscriber_count }}</span>
+    <span class="stat__label">Subscribers</span>
+    <span class="stat__meta">{{ summary.confirmed_count }} confirmed</span>
+  </div>
+  <div class="stat lift">
+    <span class="stat__value">{{ summary.confirmed_count }}</span>
+    <span class="stat__label">Confirmed opt-ins</span>
+    <span class="stat__meta">{{ summary.pending_count }} awaiting confirmation</span>
+  </div>
+  <div class="stat lift">
+    <span class="stat__value">{{ summary.sent_count }}</span>
+    <span class="stat__label">Campaigns sent</span>
+    <span class="stat__meta">{{ summary.draft_count }} draft · {{ summary.scheduled_count }} scheduled</span>
+  </div>
+</section>
+
+<div class="split split--wide">
+  <section class="panel" aria-labelledby="recent-campaigns">
+    <div class="panel__head">
+      <h2 id="recent-campaigns" class="with-mark">
+        <svg class="with-mark__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/></svg>
+        Recent campaigns
+      </h2>
+      <a class="link" href="{% url 'campaign_index' %}">All campaigns</a>
+    </div>
+
+    {% if summary.recent_campaigns %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Campaign</th>
+            <th scope="col">List</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="num">Sent</th>
+            <th scope="col" class="num">Opens</th>
+            <th scope="col" class="num">Clicks</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for campaign in summary.recent_campaigns %}
+          <tr>
+            <td><a class="row-link" href="{{ campaign.get_absolute_url }}">{{ campaign.name }}</a></td>
+            <td class="muted">{{ campaign.subscriber_list.name }}</td>
+            <td><span class="pill pill--{{ campaign.status }}">{{ campaign.status_label }}</span></td>
+            <td class="num">{{ campaign.recipient_total }}</td>
+            <td class="num">{{ campaign.open_total }}</td>
+            <td class="num">{{ campaign.click_total }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="empty-line">No campaigns yet. <a class="link" href="{% url 'campaign_new' %}">Compose the first one</a> once a template exists.</p>
+    {% endif %}
+  </section>
+
+  <div class="stack">
+    <section class="panel" aria-labelledby="next-scheduled">
+      <div class="panel__head">
+        <h2 id="next-scheduled" class="with-mark">
+          <svg class="with-mark__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          Next scheduled
+        </h2>
+      </div>
+      {% if summary.next_scheduled %}
+      <p class="panel__lead"><a class="row-link" href="{{ summary.next_scheduled.get_absolute_url }}">{{ summary.next_scheduled.name }}</a></p>
+      <dl class="meta-list">
+        <div><dt>List</dt><dd>{{ summary.next_scheduled.subscriber_list.name }}</dd></div>
+        <div><dt>Sends</dt><dd>{{ summary.next_job.scheduled_at|date:"j M Y, H:i" }} <span class="muted">({{ summary.next_job.scheduled_at|naturaltime }})</span></dd></div>
+        <div><dt>Recipients</dt><dd>{{ summary.next_scheduled.confirmed_recipient_count }} confirmed</dd></div>
+      </dl>
+      <p class="panel__actions"><a class="btn btn--ghost btn--sm" href="{% url 'queue_index' %}">Open the send queue</a></p>
+      {% else %}
+      <p class="empty-line">Nothing scheduled. <a class="link" href="{% url 'campaign_index' %}">Pick a draft to schedule</a>.</p>
+      {% endif %}
+    </section>
+
+    <section class="panel" aria-labelledby="opt-in-health">
+      <div class="panel__head">
+        <h2 id="opt-in-health" class="with-mark">
+          <svg class="with-mark__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          Opt-in health
+        </h2>
+      </div>
+      <p class="big-number">{{ summary.confirmed_share }}<span class="big-number__suffix">%</span></p>
+      <p class="muted">of {{ summary.subscriber_count }} subscribers are confirmed</p>
+      <svg class="bar" viewBox="0 0 100 8" preserveAspectRatio="none" role="img" aria-label="Confirmed {{ summary.confirmed_count }}, pending {{ summary.pending_count }}, unsubscribed {{ summary.unsubscribed_count }}">
+        <rect class="bar__track" x="0" y="0" width="100" height="8"></rect>
+        <rect class="bar__fill" x="0" y="0" width="{{ summary.confirmed_share }}" height="8"></rect>
+      </svg>
+      <dl class="meta-list meta-list--tight">
+        <div><dt>Confirmed</dt><dd>{{ summary.confirmed_count }}</dd></div>
+        <div><dt>Pending</dt><dd>{{ summary.pending_count }}</dd></div>
+        <div><dt>Unsubscribed</dt><dd>{{ summary.unsubscribed_count }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="panel" aria-labelledby="engagement">
+      <div class="panel__head">
+        <h2 id="engagement" class="with-mark">
+          <svg class="with-mark__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 14 4-4 3 3 5-6"/></svg>
+          Engagement
+        </h2>
+      </div>
+      <dl class="meta-list meta-list--tight">
+        <div><dt>Messages delivered</dt><dd>{{ engagement.sent }}</dd></div>
+        <div><dt>Opened</dt><dd>{{ engagement.opened }} <span class="muted">({{ engagement.open_rate }}%)</span></dd></div>
+        <div><dt>Clicked</dt><dd>{{ engagement.clicked }} <span class="muted">({{ engagement.click_rate }}%)</span></dd></div>
+      </dl>
+      <p class="hint">Counters are aggregated from recipient rows, so opening a pixel twice never double-counts.</p>
+    </section>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

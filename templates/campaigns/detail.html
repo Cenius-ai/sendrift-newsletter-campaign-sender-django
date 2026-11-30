@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block content %}
+<p class="breadcrumb"><a class="link" href="{% url 'campaign_index' %}">Campaigns</a> <span aria-hidden="true">/</span> {{ campaign.name }}</p>
+
+<header class="page-head">
+  <p class="eyebrow">Campaign</p>
+  <h1>{{ campaign.name }}</h1>
+  <p class="lede">{{ campaign.subscriber_list.name }} · {{ campaign.template.name }}</p>
+  <div class="page-head__meta">
+    <span class="pill pill--{{ campaign.status }}">{{ campaign.status_label }}</span>
+    <span class="muted">Created {{ campaign.created_at|naturaltime }}</span>
+    {% if campaign.sent_at %}<span class="muted">Sent {{ campaign.sent_at|naturaltime }}</span>{% endif %}
+  </div>
+</header>
+
+{% if campaign.is_sent %}
+<section class="stats" aria-label="Campaign engagement">
+  <div class="stat lift">
+    <span class="stat__value">{{ stats.sent }}</span>
+    <span class="stat__label">Recipients</span>
+    <span class="stat__meta">One row per confirmed subscriber</span>
+  </div>
+  <div class="stat lift">
+    <span class="stat__value">{{ stats.opened }}</span>
+    <span class="stat__label">Opened</span>
+    <span class="stat__meta">{{ stats.open_rate }}% open rate</span>
+  </div>
+  <div class="stat lift">
+    <span class="stat__value">{{ stats.clicked }}</span>
+    <span class="stat__label">Clicked</span>
+    <span class="stat__meta">{{ stats.click_rate }}% click rate</span>
+  </div>
+  <div class="stat lift">
+    <span class="stat__value">{{ campaign.sent_at|date:"j M" }}</span>
+    <span class="stat__label">Sent on</span>
+    <span class="stat__meta">{{ campaign.sent_at|date:"Y, H:i" }} UTC</span>
+  </div>
+</section>
+{% else %}
+<div class="panel panel--notice">
+  <h2 class="with-mark">
+    <svg class="with-mark__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+    {% if campaign.is_draft %}This campaign has not been sent{% else %}Waiting for its scheduled time{% endif %}
+  </h2>
+  <p>{% if campaign.is_draft %}Craft the schedule on the right, or send it now. Counters appear the moment it is delivered.{% else %}It is queued for {{ campaign.scheduled_at|date:"j M Y, H:i" }}. Processing the queue before that time is refused.{% endif %}</p>
+</div>
+{% endif %}
+
+<div class="split">
+  <div class="stack">
+    <section class="panel" aria-labelledby="campaign-preview-title">
+      <div class="panel__head">
+        <h2 id="campaign-preview-title">Message</h2>
+        <button class="btn btn--ghost btn--xs" type="button"
+                data-preview-button
+                data-preview-url="{% url 'campaign_preview' campaign.pk %}"
+                data-preview-target="#campaign-preview">Refresh preview</button>
+      </div>
+      <div id="campaign-preview">
+        {% include "partials/message_preview.html" with preview_subject=preview_subject preview_body=preview_body preview_reason=preview_reason %}
+      </div>
+    </section>
+
+    {% if campaign.is_sent %}
+    <section class="panel" aria-labelledby="recipients-title">
+      <div class="panel__head">
+        <h2 id="recipients-title">Recipients</h2>
+        <span class="muted">{{ recipients|length }} row{{ recipients|length|pluralize }}</span>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Recipient</th>
+              <th scope="col">Sent</th>
+              <th scope="col">Opened</th>
+              <th scope="col">Clicked</th>
+              <th scope="col"><span class="visually-hidden">Message</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for recipient in recipients %}
+            <tr>
+              <td>
+                <span class="row-title">{{ recipient.display_name }}</span>
+                <p class="row-sub">{{ recipient.email_snapshot }}</p>
+              </td>
+              <td class="muted">{{ recipient.sent_at|naturaltime }}</td>
+              <td>{% if recipient.opened_at %}<span class="pill pill--confirmed">Opened</span>{% else %}<span class="pill pill--muted">Not opened</span>{% endif %}</td>
+              <td>{% if recipient.clicked_at %}<span class="pill pill--confirmed">Clicked</span>{% else %}<span class="pill pill--muted">No click</span>{% endif %}</td>
+              <td class="row-actions">
+                <a class="btn btn--ghost btn--xs" href="{% url 'campaign_message' campaign.pk recipient.pk %}">Open message</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">“Open message” loads the recipient's open pixel and exposes the click redirect — the same two public URLs a real inbox would trigger.</p>
+    </section>
+    {% endif %}
+  </div>
+
+  <aside class="stack">
+    <section class="panel" aria-labelledby="controls-title">
+      <div class="panel__head"><h2 id="controls-title">Controls</h2></div>
+      <dl class="meta-list meta-list--tight">
+        <div><dt>List</dt><dd><a class="link" href="{{ campaign.subscriber_list.get_absolute_url }}">{{ campaign.subscriber_list.name }}</a></dd></div>
+        <div><dt>Template</dt><dd><a class="link" href="{{ campaign.template.get_absolute_url }}">{{ campaign.template.name }}</a></dd></div>
+        <div><dt>Confirmed recipients</dt><dd>{{ confirmed_count }}</dd></div>
+        {% if campaign.scheduled_at %}<div><dt>Scheduled for</dt><dd>{{ campaign.scheduled_at|date:"j M Y, H:i" }}</dd></div>{% endif %}
+        {% if job %}<div><dt>Queue job</dt><dd>{{ job.get_status_display }}{% if job.processed_at %} · {{ job.processed_at|naturaltime }}{% endif %}</dd></div>{% endif %}
+      </dl>
+
+      {% if campaign.is_draft %}
+      <form class="form" method="post" action="{% url 'campaign_schedule' campaign.pk %}" novalidate>
+        {% csrf_token %}
+        {% include "partials/field.html" with field=schedule_form.scheduled_at %}
+        <button class="btn btn--ghost btn--block" type="submit" data-busy-label="Scheduling…">Schedule campaign</button>
+      </form>
+      <form class="form" method="post" action="{% url 'campaign_send_now' campaign.pk %}">
+        {% csrf_token %}
+        <button class="btn btn--primary btn--block" type="submit" data-busy-label="Sending…">Send now</button>
+      </form>
+      <p class="hint">{% if confirmed_count %}Both actions require at least one confirmed subscriber on the list.{% else %}{{ campaign.subscriber_list.name }} has no confirmed subscribers yet — confirm one from the list page first.{% endif %}</p>
+      {% elif campaign.is_sent %}
+      <p class="hint">This campaign is sent. Counters update whenever a recipient's pixel or click URL is requested.</p>
+      <p class="panel__actions"><a class="btn btn--ghost btn--sm btn--block" href="{% url 'campaign_index' %}">Back to campaigns</a></p>
+      {% else %}
+      <p class="hint">Scheduled campaigns are delivered by the queue page or <code>python manage.py process_queue</code> once their time has passed.</p>
+      <p class="panel__actions"><a class="btn btn--primary btn--sm btn--block" href="{% url 'queue_index' %}">Open the send queue</a></p>
+      {% endif %}
+    </section>
+  </aside>
+</div>
+{% endblock %}
