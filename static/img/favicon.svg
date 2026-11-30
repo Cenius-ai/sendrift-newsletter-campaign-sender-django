@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Sendrift">
+  <rect width="64" height="64" fill="#132030"/>
+  <path d="M44 20H26.5C22.9 20 20 22.4 20 25.4c0 3 2.9 5.4 6.5 5.4H38c4 0 7 2.6 7 5.9s-3 5.9-7 5.9H20" fill="none" stroke="#bd9121" stroke-width="6" stroke-linecap="square"/>
+</svg>
