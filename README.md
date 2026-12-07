@@ -45,7 +45,7 @@ See [`INSTALL.md`](INSTALL.md) for full setup and usage instructions.
 
 ## Architecture
 
-Open the repo and you'll find a complete Django application (114 files). Top-level layout: `accounts/`, `core/`, `scripts/`, `sendrift/`, `static/`, `templates/`. `./install.sh` gets you from a fresh clone to a running instance with sample data in a single step. See [`INSTALL.md`](INSTALL.md) for complete setup instructions.
+Open the repo and you'll find a complete Django application (102 files). Top-level layout: `accounts/`, `core/`, `scripts/`, `sendrift/`, `static/`, `templates/`. `./install.sh` gets you from a fresh clone to a running instance with sample data in a single step. See [`INSTALL.md`](INSTALL.md) for complete setup instructions.
 
 ## Usage guide
 
